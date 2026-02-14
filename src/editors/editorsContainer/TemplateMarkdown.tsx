@@ -11,7 +11,7 @@ function TemplateMarkdown() {
   const editorValue = useAppStore((state) => state.editorValue);
   const setEditorValue = useAppStore((state) => state.setEditorValue);
   const setTemplateMarkdown = useAppStore((state) => state.setTemplateMarkdown);
-  const { setCommands } = useMarkdownEditorContext();
+  const { setCommands, setEditorRef } = useMarkdownEditorContext();
 
   const { value, setValue } = useUndoRedo(
     editorValue,
@@ -40,6 +40,7 @@ function TemplateMarkdown() {
     editorRef.current = editor;
     const commands = createMarkdownCommands(editorRef);
     setCommands(commands);
+    setEditorRef(editorRef);
   };
 
   return (

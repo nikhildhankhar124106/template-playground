@@ -8,7 +8,8 @@ import ProblemPanel from "../components/ProblemPanel";
 import SampleDropdown from "../components/SampleDropdown";
 import { useState, useRef } from "react";
 import { TemplateMarkdownToolbar } from "../components/TemplateMarkdownToolbar";
-import { MarkdownEditorProvider } from "../contexts/MarkdownEditorContext";
+import { MarkdownEditorProvider, useMarkdownEditorContext } from "../contexts/MarkdownEditorContext";
+import SnippetLibrary from "../components/SnippetLibrary";
 import "../styles/pages/MainContainer.css";
 import html2pdf from "html2pdf.js";
 import { Button, message } from "antd";
@@ -62,6 +63,7 @@ const MainContainer = () => {
     isEditorsVisible,
     isPreviewVisible,
     isProblemPanelVisible,
+    isSnippetPanelVisible,
     isModelCollapsed,
     isTemplateCollapsed,
     isDataCollapsed,
@@ -72,6 +74,7 @@ const MainContainer = () => {
     isEditorsVisible: state.isEditorsVisible,
     isPreviewVisible: state.isPreviewVisible,
     isProblemPanelVisible: state.isProblemPanelVisible,
+    isSnippetPanelVisible: state.isSnippetPanelVisible,
     isModelCollapsed: state.isModelCollapsed,
     isTemplateCollapsed: state.isTemplateCollapsed,
     isDataCollapsed: state.isDataCollapsed,
@@ -86,65 +89,65 @@ const MainContainer = () => {
   const expandedCount = 3 - collapsedCount;
   const collapsedSize = 5;
   const expandedSize = expandedCount > 0 ? (100 - (collapsedCount * collapsedSize)) / expandedCount : 33;
-  
+
   // Create distinct preview background for better visual separation
-  const previewBackgroundColor = backgroundColor === '#ffffff' 
+  const previewBackgroundColor = backgroundColor === '#ffffff'
     ? '#f0f9ff'  // Cool light blue for preview - modern and distinct
     : '#1a1f2e';  // Distinct darker blue-tinted background for preview in dark mode
-  
+
   const previewHeaderColor = backgroundColor === '#ffffff'
     ? '#dbeafe'  // Slightly darker blue for header in light mode
     : '#0f172a';  // Even darker shade for header in dark mode
-  
+
   // Create a key that changes when collapse state changes to force panel re-layout
   const panelKey = `${String(isModelCollapsed)}-${String(isTemplateCollapsed)}-${String(isDataCollapsed)}`;
 
   return (
-    <div className="main-container" style={{ backgroundColor }}>
-      <PanelGroup direction="horizontal" className="main-container-panel-group"
-        style={{ position: "fixed", width: "calc(100% - 64px)", height: "calc(100% - 64px)" }}>
-        {isEditorsVisible && (
-          <>
-            <Panel defaultSize={62.5} minSize={30}>
-              <div className="main-container-editors-panel" style={{ backgroundColor }}>
-                <PanelGroup key={panelKey} direction="vertical" className="main-container-editors-panel-group">
-                  <Panel minSize={3} maxSize={isModelCollapsed ? collapsedSize : 100} defaultSize={isModelCollapsed ? collapsedSize : expandedSize}>
-                    <div className="main-container-editor-section tour-concerto-model">
-                      <div className={`main-container-editor-header ${backgroundColor === '#ffffff' ? 'main-container-editor-header-light' : 'main-container-editor-header-dark'}`}>
-                        {/* Left side */}
-                        <div className="main-container-editor-header-left">
-                          <button
-                            className="collapse-button"
-                            onClick={toggleModelCollapse}
-                            style={{
-                              color: textColor,
-                              background: 'transparent',
-                              border: 'none',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              padding: '4px',
-                              marginRight: '4px'
-                            }}
-                            title={isModelCollapsed ? "Expand" : "Collapse"}
-                          >
-                            {isModelCollapsed ? <MdChevronRight size={20} /> : <MdExpandMore size={20} />}
-                          </button>
-                          <span>Concerto Model</span>
-                          <SampleDropdown setLoading={setLoading} />
+    <MarkdownEditorProvider>
+      <div className="main-container" style={{ backgroundColor }}>
+        <PanelGroup direction="horizontal" className="main-container-panel-group"
+          style={{ position: "fixed", width: "calc(100% - 64px)", height: "calc(100% - 64px)" }}>
+          {isEditorsVisible && (
+            <>
+              <Panel defaultSize={62.5} minSize={30}>
+                <div className="main-container-editors-panel" style={{ backgroundColor }}>
+                  <PanelGroup key={panelKey} direction="vertical" className="main-container-editors-panel-group">
+                    <Panel minSize={3} maxSize={isModelCollapsed ? collapsedSize : 100} defaultSize={isModelCollapsed ? collapsedSize : expandedSize}>
+                      <div className="main-container-editor-section tour-concerto-model">
+                        <div className={`main-container-editor-header ${backgroundColor === '#ffffff' ? 'main-container-editor-header-light' : 'main-container-editor-header-dark'}`}>
+                          {/* Left side */}
+                          <div className="main-container-editor-header-left">
+                            <button
+                              className="collapse-button"
+                              onClick={toggleModelCollapse}
+                              style={{
+                                color: textColor,
+                                background: 'transparent',
+                                border: 'none',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                padding: '4px',
+                                marginRight: '4px'
+                              }}
+                              title={isModelCollapsed ? "Expand" : "Collapse"}
+                            >
+                              {isModelCollapsed ? <MdChevronRight size={20} /> : <MdExpandMore size={20} />}
+                            </button>
+                            <span>Concerto Model</span>
+                            <SampleDropdown setLoading={setLoading} />
+                          </div>
                         </div>
+                        {!isModelCollapsed && (
+                          <div className="main-container-editor-content" style={{ backgroundColor }}>
+                            <TemplateModel />
+                          </div>
+                        )}
                       </div>
-                      {!isModelCollapsed && (
-                        <div className="main-container-editor-content" style={{ backgroundColor }}>
-                          <TemplateModel />
-                        </div>
-                      )}
-                    </div>
-                  </Panel>
-                  <PanelResizeHandle className="main-container-panel-resize-handle-vertical" />
+                    </Panel>
+                    <PanelResizeHandle className="main-container-panel-resize-handle-vertical" />
 
-                  <Panel minSize={20}>
-                    <MarkdownEditorProvider>
+                    <Panel minSize={20}>
                       <div className="main-container-editor-section tour-template-mark">
                         <div className={`main-container-editor-header ${backgroundColor === '#ffffff' ? 'main-container-editor-header-light' : 'main-container-editor-header-dark'}`}>
                           <span>TemplateMark</span>
@@ -154,107 +157,121 @@ const MainContainer = () => {
                           <TemplateMarkdown />
                         </div>
                       </div>
-                    </MarkdownEditorProvider>
-                  </Panel>
+                    </Panel>
 
-                  <PanelResizeHandle className="main-container-panel-resize-handle-vertical" />
+                    <PanelResizeHandle className="main-container-panel-resize-handle-vertical" />
 
-                  <Panel minSize={3} maxSize={isDataCollapsed ? collapsedSize : 100} defaultSize={isDataCollapsed ? collapsedSize : expandedSize}>
-                    <div className="main-container-editor-section tour-json-data">
-                      <div className={`main-container-editor-header ${backgroundColor === '#ffffff' ? 'main-container-editor-header-light' : 'main-container-editor-header-dark'}`}>
-                        <div className="main-container-editor-header-left">
+                    <Panel minSize={3} maxSize={isDataCollapsed ? collapsedSize : 100} defaultSize={isDataCollapsed ? collapsedSize : expandedSize}>
+                      <div className="main-container-editor-section tour-json-data">
+                        <div className={`main-container-editor-header ${backgroundColor === '#ffffff' ? 'main-container-editor-header-light' : 'main-container-editor-header-dark'}`}>
+                          <div className="main-container-editor-header-left">
+                            <button
+                              className="collapse-button"
+                              onClick={toggleDataCollapse}
+                              style={{
+                                color: textColor,
+                                background: 'transparent',
+                                border: 'none',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                padding: '4px',
+                                marginRight: '4px'
+                              }}
+                              title={isDataCollapsed ? "Expand" : "Collapse"}
+                            >
+                              {isDataCollapsed ? <MdChevronRight size={20} /> : <MdExpandMore size={20} />}
+                            </button>
+                            <span>JSON Data</span>
+                          </div>
                           <button
-                            className="collapse-button"
-                            onClick={toggleDataCollapse}
-                            style={{
-                              color: textColor,
-                              background: 'transparent',
-                              border: 'none',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              padding: '4px',
-                              marginRight: '4px'
-                            }}
-                            title={isDataCollapsed ? "Expand" : "Collapse"}
+                            onClick={handleJsonFormat}
+                            className="px-1 pt-1 border-gray-300 bg-white hover:bg-gray-200 rounded shadow-md"
+                            disabled={!jsonEditorRef.current || isDataCollapsed}
+                            title="Format JSON"
                           >
-                            {isDataCollapsed ? <MdChevronRight size={20} /> : <MdExpandMore size={20} />}
+                            <MdFormatAlignLeft size={16} />
                           </button>
-                          <span>JSON Data</span>
                         </div>
-                        <button
-                          onClick={handleJsonFormat}
-                          className="px-1 pt-1 border-gray-300 bg-white hover:bg-gray-200 rounded shadow-md"
-                          disabled={!jsonEditorRef.current || isDataCollapsed}
-                          title="Format JSON"
-                        >
-                          <MdFormatAlignLeft size={16} />
-                        </button>
+                        {!isDataCollapsed && (
+                          <div className="main-container-editor-content" style={{ backgroundColor }}>
+                            <AgreementData editorRef={jsonEditorRef} />
+                          </div>
+                        )}
                       </div>
-                      {!isDataCollapsed && (
-                        <div className="main-container-editor-content" style={{ backgroundColor }}>
-                          <AgreementData editorRef={jsonEditorRef} />
-                        </div>
-                      )}
-                    </div>
-                  </Panel>
-                  {isProblemPanelVisible && (
-                    <>
-                      <PanelResizeHandle className="main-container-panel-resize-handle-vertical" />
-                      <Panel defaultSize={25} minSize={15}>
-                        <ProblemPanel />
-                      </Panel>
-                    </>
-                  )}
-                </PanelGroup>
-              </div>
-            </Panel>
-            <PanelResizeHandle className="main-container-panel-resize-handle-horizontal" />
-          </>
-        )}
-        {isPreviewVisible && (
-          <>
-            <Panel defaultSize={37.5} minSize={20}>
-              <div className="main-container-preview-panel tour-preview-panel" style={{ backgroundColor: previewBackgroundColor }}>
-                <div className={`main-container-preview-header ${backgroundColor === '#ffffff' ? 'main-container-preview-header-light' : 'main-container-preview-header-dark'}`} style={{ backgroundColor: previewHeaderColor }}>
-                  <span>Preview</span>
-                  <Button
-                    onClick={() => void handleDownloadPdf()}
-                    loading={isDownloading}
-                    style={{ marginLeft: "10px" }}
-                  >
-                    Download PDF
-                  </Button>
+                    </Panel>
+                    {isProblemPanelVisible && (
+                      <>
+                        <PanelResizeHandle className="main-container-panel-resize-handle-vertical" />
+                        <Panel defaultSize={25} minSize={15}>
+                          <ProblemPanel />
+                        </Panel>
+                      </>
+                    )}
+                  </PanelGroup>
                 </div>
-                <div className="main-container-preview-content" style={{ backgroundColor: previewBackgroundColor }}>
-                  <div className="main-container-preview-text">
-                    <div
-                      ref={downloadRef}
-                      className="main-container-agreement"
-                      dangerouslySetInnerHTML={{ __html: agreementHtml }}
-                      style={{
-                        color: textColor,
-                        backgroundColor: previewBackgroundColor,
-                        padding: "20px"
-                      }}
-                    />
+              </Panel>
+              <PanelResizeHandle className="main-container-panel-resize-handle-horizontal" />
+            </>
+          )}
+          {isPreviewVisible && (
+            <>
+              <Panel defaultSize={37.5} minSize={20}>
+                <div className="main-container-preview-panel tour-preview-panel" style={{ backgroundColor: previewBackgroundColor }}>
+                  <div className={`main-container-preview-header ${backgroundColor === '#ffffff' ? 'main-container-preview-header-light' : 'main-container-preview-header-dark'}`} style={{ backgroundColor: previewHeaderColor }}>
+                    <span>Preview</span>
+                    <Button
+                      onClick={() => void handleDownloadPdf()}
+                      loading={isDownloading}
+                      style={{ marginLeft: "10px" }}
+                    >
+                      Download PDF
+                    </Button>
+                  </div>
+                  <div className="main-container-preview-content" style={{ backgroundColor: previewBackgroundColor }}>
+                    <div className="main-container-preview-text">
+                      <div
+                        ref={downloadRef}
+                        className="main-container-agreement"
+                        dangerouslySetInnerHTML={{ __html: agreementHtml }}
+                        style={{
+                          color: textColor,
+                          backgroundColor: previewBackgroundColor,
+                          padding: "20px"
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Panel>
-            <PanelResizeHandle className="main-container-panel-resize-handle-horizontal" />
-          </>
-        )}
-        {isAIChatOpen && (
-          <>
-            <Panel defaultSize={30} minSize={20}>
-              <AIChatPanel />
-            </Panel>
-          </>
-        )}
-      </PanelGroup>
-    </div>
+              </Panel>
+              <PanelResizeHandle className="main-container-panel-resize-handle-horizontal" />
+            </>
+          )}
+          {isAIChatOpen && (
+            <>
+              <Panel defaultSize={30} minSize={20}>
+                <AIChatPanel />
+              </Panel>
+              <PanelResizeHandle className="main-container-panel-resize-handle-horizontal" />
+            </>
+          )}
+          {isSnippetPanelVisible && (
+            <>
+              <Panel defaultSize={20} minSize={15} maxSize={30}>
+                <SnippetPanel />
+              </Panel>
+            </>
+          )}
+        </PanelGroup>
+      </div>
+    </MarkdownEditorProvider>
   );
 };
 
-export default MainContainer;
+// Wrapper component to access MarkdownEditorContext
+const SnippetPanel = () => {
+  const {editorRef} = useMarkdownEditorContext();
+      return <SnippetLibrary editorRef={editorRef || undefined} editorType="templatemark" />;
+};
+
+      export default MainContainer;

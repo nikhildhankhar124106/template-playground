@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode, RefObject } from "react";
+import { editor as MonacoEditor } from "monaco-editor";
 
 export interface MarkdownEditorCommands {
   toggleBold: () => void;
@@ -15,6 +16,8 @@ export interface MarkdownEditorCommands {
 interface MarkdownEditorContextType {
   commands: MarkdownEditorCommands | undefined;
   setCommands: (commands: MarkdownEditorCommands | undefined) => void;
+  editorRef: RefObject<MonacoEditor.IStandaloneCodeEditor | null> | null;
+  setEditorRef: (ref: RefObject<MonacoEditor.IStandaloneCodeEditor | null> | null) => void;
 }
 
 const MarkdownEditorContext = createContext<MarkdownEditorContextType | undefined>(
@@ -25,9 +28,10 @@ export const MarkdownEditorProvider = ({ children }: { children: ReactNode }) =>
   const [commands, setCommands] = useState<MarkdownEditorCommands | undefined>(
     undefined
   );
+  const [editorRef, setEditorRef] = useState<RefObject<MonacoEditor.IStandaloneCodeEditor | null> | null>(null);
 
   return (
-    <MarkdownEditorContext.Provider value={{ commands, setCommands }}>
+    <MarkdownEditorContext.Provider value={{ commands, setCommands, editorRef, setEditorRef }}>
       {children}
     </MarkdownEditorContext.Provider>
   );
